@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profil — EventCraft AI')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="page-shell narrow-shell">
+    <nav class="breadcrumbs"><a th:href="@{/}">Acara</a><span>/</span><span>Profil</span></nav>
+    <div class="flash" th:if="${message}" role="status" th:text="${message}"></div>
+    <section class="form-intro"><p class="eyebrow">PENGATURAN AKUN</p><h1>Profil Anda</h1><p>Perbarui nama atau ganti password akun.</p></section>
+    <section class="panel form-panel">
+        <div class="form-section-title"><div><h2>Status Gemini</h2><p th:text="${aiStatusReason}">Alasan status</p></div></div>
+        <p><strong>Status:</strong> <span th:text="${aiEnabled} ? 'AI aktif (Gemini)' : 'Mode bawaan'"></span></p>
+        <p><strong>Model:</strong> <span th:text="${aiModel}"></span></p>
+        <p><strong>Key terdeteksi:</strong> <span th:text="${aiKeyDetected ? 'Ya (' + aiKeyLength + ' karakter)' : 'Tidak'}"></span></p>
+        <form th:action="@{/ai/status/test}" method="post">
+            <button class="button button-primary" type="submit">Tes koneksi Gemini</button>
+        </form>
+        <div class="flash" th:if="${aiTestMessage}" role="status" th:text="${aiTestMessage}"></div>
+    </section>
+    <section class="panel form-panel">
+        <p><strong>Email</strong><br><span th:text="${user.email}"></span></p>
+        <form th:action="@{/profile}" th:object="${profileForm}" method="post">
+            <div class="field"><label for="fullName">Nama lengkap</label><input id="fullName" th:field="*{fullName}" autocomplete="name"><div class="error" th:errors="*{fullName}"></div></div>
+            <div class="form-section-title section-spaced"><div><h2>Ubah password</h2><p>Kosongkan bagian password jika tidak ingin menggantinya.</p></div></div>
+            <div class="field"><label for="currentPassword">Password lama</label><input id="currentPassword" th:field="*{currentPassword}" type="password" autocomplete="current-password"><div class="error" th:errors="*{currentPassword}"></div></div>
+            <div class="field"><label for="newPassword">Password baru</label><input id="newPassword" th:field="*{newPassword}" type="password" autocomplete="new-password"><div class="error" th:errors="*{newPasswordStrong}"></div></div>
+            <div class="field"><label for="confirmPassword">Konfirmasi password baru</label><input id="confirmPassword" th:field="*{confirmPassword}" type="password" autocomplete="new-password"><div class="error" th:errors="*{passwordConfirmed}"></div></div>
+            <div class="form-actions"><a class="button button-quiet" th:href="@{/}">Batal</a><button class="button button-primary" type="submit">Simpan profil</button></div>
+        </form>
+    </section>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

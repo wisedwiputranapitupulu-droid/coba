@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${event.id} == null ? 'Buat acara — EventCraft AI' : 'Ubah acara — EventCraft AI')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="page-shell narrow-shell">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a th:href="@{/}">Acara</a><span>/</span><span th:text="${event.id} == null ? 'Acara baru' : 'Ubah acara'"></span></nav>
+    <section class="form-intro">
+        <p class="eyebrow" th:text="${event.id} == null ? 'MULAI DENGAN RENCANA YANG JELAS' : 'PERBARUI INFORMASI'">INFORMASI ACARA</p>
+        <h1 th:text="${event.id} == null ? 'Buat acara baru' : 'Ubah acara'">Buat acara baru</h1>
+        <p>Lengkapi detail acara. Informasi ini digunakan untuk membuat rundown, checklist persiapan, dan materi promosi.</p>
+    </section>
+
+    <section class="panel form-panel">
+        <form th:action="@{/events}" th:object="${event}" method="post" data-disable-submit>
+            <input type="hidden" th:field="*{id}">
+            <div class="form-section-title"><span class="step-number">01</span><div><h2>Informasi dasar</h2><p>Nama dan jenis acara yang akan diselenggarakan.</p></div></div>
+            <div class="field">
+                <label for="name">Nama acara <span class="required">*</span></label>
+                <input type="text" id="name" th:field="*{name}" maxlength="200" placeholder="Contoh: Seminar Nasional Teknologi AI" required autofocus aria-describedby="name-help">
+                <p class="field-help" id="name-help">Gunakan nama yang mudah dikenali oleh peserta.</p>
+                <div class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="form-grid form-grid-two">
+                <div class="field">
+                    <label for="type">Jenis acara <span class="required">*</span></label>
+                    <select id="type" th:field="*{type}" required>
+                        <option value="">Pilih jenis acara</option>
+                        <option th:each="t : ${types}" th:value="${t}" th:text="${t}"></option>
+                    </select>
+                    <div class="error" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></div>
+                </div>
+                <div class="field">
+                    <label for="participants">Perkiraan peserta <span class="required">*</span></label>
+                    <div class="input-with-suffix"><input type="number" id="participants" th:field="*{participants}" min="1" max="100000" required><span>orang</span></div>
+                    <div class="error" th:if="${#fields.hasErrors('participants')}" th:errors="*{participants}"></div>
+                </div>
+            </div>
+
+            <div class="form-section-title section-spaced"><span class="step-number">02</span><div><h2>Waktu pelaksanaan</h2><p>Acara berlangsung pada satu hari yang sama.</p></div></div>
+            <div class="form-grid form-grid-three">
+                <div class="field">
+                    <label for="eventDate">Tanggal acara <span class="required">*</span></label>
+                    <input type="date" id="eventDate" th:field="*{eventDate}" required>
+                    <div class="error" th:if="${#fields.hasErrors('eventDate')}" th:errors="*{eventDate}"></div>
+                </div>
+                <div class="field">
+                    <label for="startTime">Jam mulai <span class="required">*</span></label>
+                    <input type="time" id="startTime" th:field="*{startTime}" required>
+                    <div class="error" th:if="${#fields.hasErrors('startTime')}" th:errors="*{startTime}"></div>
+                </div>
+                <div class="field">
+                    <label for="endTime">Jam selesai <span class="required">*</span></label>
+                    <input type="time" id="endTime" th:field="*{endTime}" required>
+                    <div class="error" th:if="${#fields.hasErrors('endTime')}" th:errors="*{endTime}"></div>
+                </div>
+            </div>
+            <div class="error schedule-error" th:if="${#fields.hasErrors('validSchedule')}" th:errors="*{validSchedule}"></div>
+
+            <div class="form-section-title section-spaced"><span class="step-number">03</span><div><h2>Catatan tambahan</h2><p>Opsional, tetapi membantu AI membuat rencana yang lebih relevan.</p></div></div>
+            <div class="field">
+                <label for="notes">Catatan khusus</label>
+                <textarea id="notes" th:field="*{notes}" rows="4" maxlength="2000" placeholder="Contoh: dua pembicara, sesi tanya jawab, kebutuhan aksesibilitas, atau tema acara"></textarea>
+                <p class="field-help">Maksimal 2.000 karakter.</p>
+                <div class="error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}"></div>
+            </div>
+            <div class="form-actions">
+                <a class="button button-quiet" th:href="@{/}">Batal</a>
+                <button class="button button-primary" type="submit" th:text="${event.id} == null ? 'Simpan acara →' : 'Simpan perubahan →'">Simpan acara</button>
+            </div>
+        </form>
+    </section>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+</body>
+</html>

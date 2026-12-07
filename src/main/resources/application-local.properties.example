@@ -1,0 +1,2 @@
+# Salin file ini menjadi application-local.properties dan jangan commit file tersebut.
+# Contoh: eventcraft.ai.api-key=ISI_API_KEY_DI_SINI

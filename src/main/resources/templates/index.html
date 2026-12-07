@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard — EventCraft AI')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="page-shell">
+    <div class="flash" th:if="${message}" role="status" th:text="${message}"></div>
+    <section class="hero">
+        <div>
+            <p class="eyebrow">RUANG KERJA EVENT ORGANIZER</p>
+            <h1 th:text="'Halo, ' + ${fullName}">Halo, pengguna</h1>
+            <p class="hero-copy">Kelola acara, susun rundown, dan siapkan kebutuhan promosi dalam satu tempat.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true"><span>✦</span><span>✧</span><span>✳</span></div>
+    </section>
+
+    <section class="stats-grid" aria-label="Ringkasan acara">
+        <article class="stat-card">
+            <span class="stat-icon icon-violet" aria-hidden="true">▦</span>
+            <div><p>Total acara</p><strong th:text="${#lists.size(events)}">0</strong></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon icon-blue" aria-hidden="true">◷</span>
+            <div><p>Acara mendatang</p><strong th:text="${upcomingEventCount}">0</strong></div>
+        </article>
+        <article class="stat-card">
+            <span class="stat-icon icon-green" aria-hidden="true">✓</span>
+            <div><p>Sudah selesai</p><strong th:text="${completedEventCount}">0</strong></div>
+        </article>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">KELOLA DAN PANTAU</p>
+                <h2>Daftar acara</h2>
+            </div>
+            <a class="button button-primary" th:href="@{/events/new}">＋ Buat acara</a>
+        </div>
+
+        <form class="event-filters" method="get" th:unless="${#lists.isEmpty(events)}">
+            <label class="search-field" for="eventSearch">Cari acara<input id="eventSearch" name="q" type="search" placeholder="Cari nama acara..." th:value="${searchQuery}"></label>
+            <label for="statusFilter">Status<select id="statusFilter" name="status"><option value="">Semua status</option><option value="DRAFT" th:selected="${selectedStatus == 'DRAFT'}">Draft</option><option value="BERLANGSUNG" th:selected="${selectedStatus == 'BERLANGSUNG'}">Berlangsung</option><option value="SELESAI" th:selected="${selectedStatus == 'SELESAI'}">Selesai</option></select></label>
+            <label for="dateOrder">Urutan tanggal<select id="dateOrder" name="order"><option value="asc" th:selected="${sortOrder == 'asc'}">Terlama</option><option value="desc" th:selected="${sortOrder == 'desc'}">Terbaru</option></select></label>
+            <button class="button button-quiet" type="submit">Terapkan</button>
+        </form>
+        <div class="empty-state" th:if="${#lists.isEmpty(events)}">
+            <div class="empty-icon" aria-hidden="true">✦</div>
+            <h3>Belum ada acara</h3>
+            <p>Mulai dengan menambahkan acara. Setelah itu, AI dapat membantu menyiapkan rundown dan checklist.</p>
+            <a class="button button-primary" th:href="@{/events/new}">Buat acara pertama</a>
+        </div>
+
+        <div class="empty-state" th:if="${!#lists.isEmpty(events) and eventPage.totalItems == 0}">
+            <h3>Tidak ada acara yang cocok</h3>
+            <p>Ubah kata pencarian atau filter status untuk melihat acara lainnya.</p>
+            <a class="button button-quiet" th:href="@{/}">Hapus filter</a>
+        </div>
+        <div class="table-wrap" th:if="${eventPage.totalItems > 0}">
+            <table>
+                <thead><tr><th>Nama acara</th><th>Jenis</th><th>Tanggal &amp; waktu</th><th>Peserta</th><th>Status</th><th class="actions-heading">Aksi</th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${eventPage.events}" data-event-row th:attr="data-date=${e.eventDate}">
+                    <td data-label="Nama acara">
+                        <a class="event-name" th:href="@{/events/{id}(id=${e.id})}" th:text="${e.name}"></a>
+                    </td>
+                    <td data-label="Jenis"><span class="type-label" th:text="${e.type}"></span></td>
+                    <td data-label="Tanggal &amp; waktu">
+                        <span class="date-main" th:text="${e.formattedEventDate}"></span>
+                        <span class="date-near" data-date-near></span>
+                        <span class="date-sub" th:text="${#temporals.format(e.startTime,'HH:mm') + ' - ' + #temporals.format(e.endTime,'HH:mm')}"></span>
+                    </td>
+                    <td data-label="Peserta"><span th:text="${e.participants}"></span> orang</td>
+                    <td data-label="Status"><span class="status-pill" th:classappend="${'status-' + #strings.toLowerCase(e.status)}" th:text="${e.status}"></span></td>
+                    <td data-label="Aksi" class="row-actions">
+                        <a class="button button-quiet button-small" th:href="@{/events/{id}(id=${e.id})}">Detail</a>
+                        <a class="button button-quiet button-small" th:href="@{/events/{id}/edit(id=${e.id})}">Ubah</a>
+                        <form th:action="@{/events/{id}/delete(id=${e.id})}" method="post" data-confirm="Hapus acara ini beserta rundown dan checklist-nya?">
+                            <button class="button button-danger-quiet button-small" type="submit">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="pagination" th:if="${eventPage.totalPages > 1}" aria-label="Halaman daftar acara">
+            <a th:if="${eventPage.currentPage > 1}" th:href="@{/(q=${searchQuery},status=${selectedStatus},order=${sortOrder},page=${eventPage.currentPage - 1})}">Sebelumnya</a>
+            <span th:text="|Halaman ${eventPage.currentPage} dari ${eventPage.totalPages}|"></span>
+            <a th:if="${eventPage.currentPage < eventPage.totalPages}" th:href="@{/(q=${searchQuery},status=${selectedStatus},order=${sortOrder},page=${eventPage.currentPage + 1})}">Berikutnya</a>
+        </nav>
+    </section>
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+<dialog class="confirm-dialog" data-confirm-dialog><form method="dialog"><p data-confirm-message></p><div class="form-actions"><button class="button button-quiet" value="cancel">Batal</button><button class="button button-danger" value="confirm">Ya, lanjutkan</button></div></form></dialog>
+</body>
+</html>

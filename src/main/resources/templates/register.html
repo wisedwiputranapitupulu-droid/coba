@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Daftar — EventCraft AI')}"></head>
+<body class="auth-page">
+<main class="auth-layout">
+    <section class="auth-branding">
+        <a class="brand brand-on-dark" th:href="@{/register}"><span class="brand-mark">E</span><span>EventCraft <span class="brand-light">AI</span></span></a>
+        <p class="eyebrow">RUANG KERJA EVENT ORGANIZER</p><h1>Wujudkan acara yang terencana.</h1>
+        <p>Rencanakan acara lebih mudah, dari ide hingga hari pelaksanaan.</p>
+        <ul><li>Rundown acara otomatis</li><li>Checklist persiapan terarah</li><li>Teks promosi siap ditinjau</li></ul>
+    </section>
+    <section class="auth-card">
+        <p class="eyebrow">MULAI GRATIS</p><h2>Buat akun</h2><p class="auth-intro">Isi data Anda untuk mulai mengelola acara.</p>
+        <form th:action="@{/register}" th:object="${registerForm}" method="post">
+            <div class="field"><label for="fullName">Nama lengkap</label><input id="fullName" th:field="*{fullName}" type="text" minlength="2" maxlength="100" autocomplete="name" required><div class="error" th:errors="*{fullName}"></div></div>
+            <div class="field"><label for="email">Email</label><input id="email" th:field="*{email}" type="email" maxlength="150" autocomplete="email" required><div class="error" th:errors="*{email}"></div></div>
+            <div class="field"><label for="password">Password</label><div class="password-control"><input id="password" th:field="*{password}" type="password" autocomplete="new-password" minlength="8" required data-strength-input><button type="button" data-password-toggle="password" aria-label="Tampilkan password">Lihat</button></div><div class="strength-track"><span data-strength-bar></span></div><small data-strength-label class="field-help">Gunakan minimal 8 karakter, huruf, dan angka.</small><div class="error" th:errors="*{password}"></div></div>
+            <div class="field"><label for="confirmPassword">Konfirmasi password</label><div class="password-control"><input id="confirmPassword" th:field="*{confirmPassword}" type="password" autocomplete="new-password" required><button type="button" data-password-toggle="confirmPassword" aria-label="Tampilkan password">Lihat</button></div><div class="error" th:errors="*{passwordConfirmed}"></div></div>
+            <button class="button button-primary auth-submit" type="submit">Daftar</button>
+        </form>
+        <p class="auth-switch">Sudah punya akun? <a th:href="@{/login}">Masuk</a></p>
+    </section>
+</main>
+</body>
+</html>

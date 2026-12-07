@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Masuk — EventCraft AI')}"></head>
+<body class="auth-page">
+<main class="auth-layout">
+    <section class="auth-branding">
+        <a class="brand brand-on-dark" th:href="@{/login}"><span class="brand-mark">E</span><span>EventCraft <span class="brand-light">AI</span></span></a>
+        <p class="eyebrow">RUANG KERJA EVENT ORGANIZER</p><h1>Acara hebat dimulai dari rencana yang rapi.</h1>
+        <p>Semua persiapan acara dalam satu ruang kerja yang praktis.</p>
+        <ul><li>Rundown acara otomatis</li><li>Checklist persiapan terarah</li><li>Teks promosi siap ditinjau</li></ul>
+    </section>
+    <section class="auth-card">
+        <p class="eyebrow">SELAMAT DATANG KEMBALI</p><h2>Masuk ke akun</h2><p class="auth-intro">Lanjutkan mengelola acara Anda.</p>
+        <div class="alert alert-error" role="alert" th:if="${param.error}">Email atau password salah</div>
+        <div class="alert alert-success" role="status" th:if="${param.logout}">Anda berhasil keluar</div>
+        <div class="alert alert-success" role="status" th:if="${success}" th:text="${success}"></div>
+        <form th:action="@{/login}" method="post" data-disable-submit>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required autofocus></div>
+            <div class="field"><label for="password">Password</label><div class="password-control"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" data-password-toggle="password" aria-label="Tampilkan password">Lihat</button></div></div>
+            <label class="remember-option"><input name="remember-me" type="checkbox"> Ingat saya</label>
+            <button class="button button-primary auth-submit" type="submit">Masuk</button>
+        </form>
+        <p class="auth-switch">Belum punya akun? <a th:href="@{/register}">Daftar</a></p>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title th:text="${title}">EventCraft AI</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script defer th:src="@{/js/app.js}"></script>
+</head>
+<body>
+<header class="site-header" th:fragment="header">
+    <a class="brand" th:href="@{/}"><span class="brand-mark">E</span><span>EventCraft <span class="brand-light">AI</span></span></a>
+    <button class="menu-toggle" type="button" aria-label="Buka menu" aria-expanded="false" data-menu-toggle>☰</button>
+    <nav class="header-right" data-site-menu aria-label="Navigasi utama">
+        <a class="nav-link" th:href="@{/}">Acara</a>
+        <a class="nav-link" th:href="@{/profile}">Profil</a>
+        <span class="ai-status" th:classappend="${aiEnabled} ? ' is-on' : ''"
+              th:attr="title=${aiStatusReason}">
+            <span class="status-dot"></span>
+            <span th:text="${aiEnabled} ? 'AI aktif (Gemini)' : 'Mode bawaan'"></span>
+        </span>
+        <button class="theme-toggle" type="button" aria-label="Ubah tema" data-theme-toggle>◐</button>
+        <details class="user-menu">
+            <summary><span class="avatar" th:text="${#strings.substring(fullName, 0, 1)}">U</span><span th:text="${fullName}">Pengguna</span></summary>
+            <div class="user-menu-items">
+                <a th:href="@{/profile}">Profil</a>
+                <form th:action="@{/logout}" method="post"><button type="submit">Keluar</button></form>
+            </div>
+        </details>
+    </nav>
+</header>
+<footer class="page-footer" th:fragment="footer">EventCraft AI <span>•</span> Rencanakan dengan cermat, jalankan dengan percaya diri. <span th:text="${#temporals.format(#temporals.createNow(), 'yyyy')}"></span></footer>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${event.name + ' — EventCraft AI'})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header}"></header>
+
+<main class="page-shell">
+    <div class="flash" th:if="${message}" role="status" th:text="${message}"></div>
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a th:href="@{/}">Acara</a><span>/</span><span th:text="${event.name}"></span></nav>
+
+    <section class="event-hero panel">
+        <div class="event-hero-main">
+            <p class="eyebrow">RINGKASAN ACARA</p>
+            <h1 th:text="${event.name}">Nama acara</h1>
+            <div class="event-tags"><span class="type-label" th:text="${event.type}"></span><span class="status-pill" th:classappend="${'status-' + #strings.toLowerCase(event.status)}" th:text="${event.status}"></span></div>
+            <p class="event-notes" th:if="${event.notes != null and !#strings.isEmpty(event.notes)}" th:text="${event.notes}"></p>
+        </div>
+        <div class="event-hero-actions">
+            <a class="button button-primary" th:href="@{/events/{id}/edit(id=${event.id})}">✎ Ubah acara</a>
+            <form class="status-form" th:action="@{/events/{id}/status(id=${event.id})}" method="post">
+                <label for="status">Ubah status</label>
+                <div class="status-select-row">
+                    <select id="status" name="status">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == event.status}"></option>
+                    </select>
+                    <button class="button button-quiet button-small" type="submit">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </section>
+    <nav class="detail-nav" aria-label="Bagian detail acara">
+        <a href="#rundown">Rundown</a><a href="#checklist">Checklist</a><a href="#promo">Teks promosi</a>
+    </nav>
+
+    <section class="stats-grid detail-stats" aria-label="Informasi acara">
+        <article class="stat-card"><span class="stat-icon icon-violet" aria-hidden="true">▦</span><div><p>Tanggal</p><strong class="stat-text" th:text="${event.formattedEventDate}"></strong></div></article>
+        <article class="stat-card"><span class="stat-icon icon-blue" aria-hidden="true">◷</span><div><p>Waktu</p><strong class="stat-text" th:text="${#temporals.format(event.startTime,'HH:mm') + ' - ' + #temporals.format(event.endTime,'HH:mm')}"></strong></div></article>
+        <article class="stat-card"><span class="stat-icon icon-green" aria-hidden="true">♙</span><div><p>Peserta</p><strong class="stat-text" th:text="${event.participants} + ' orang'"></strong></div></article>
+    </section>
+
+    <section class="panel content-panel" id="rundown">
+        <div class="section-heading">
+            <div><p class="eyebrow">SUSUNAN KEGIATAN</p><h2>Rundown <span class="count-badge" th:text="${#lists.size(rundown)}">0</span></h2></div>
+            <form th:action="@{/events/{id}/generate-rundown(id=${event.id})}" method="post" th:attr="data-confirm=${#lists.isEmpty(rundown)} ? null : 'Rundown yang ada akan diganti. Lanjutkan?'">
+                <button class="button button-primary" type="submit" data-loading-button data-loading-text="Sedang membuat..."><span aria-hidden="true">✦</span> Buat rundown</button>
+            </form>
+        </div>
+        <div class="rundown-tools">
+            <button class="button button-quiet button-small print-button" type="button" data-print>⎙ Cetak rundown</button>
+            <a class="button button-quiet button-small print-button" th:href="@{/events/{id}/rundown.csv(id=${event.id})}">Unduh CSV</a>
+        </div>
+        <p class="section-description">Susunan sesi berdasarkan durasi dan jenis acara. Hasil AI dapat ditinjau dan disesuaikan.</p>
+        <div class="empty-inline" th:if="${#lists.isEmpty(rundown)}"><span aria-hidden="true">◷</span><div><strong>Rundown belum tersedia</strong><p>Buat rundown untuk menyusun sesi dari awal hingga acara selesai.</p></div></div>
+        <div class="timeline" th:unless="${#lists.isEmpty(rundown)}">
+            <article class="timeline-item" th:each="r : ${rundown}">
+                <div class="timeline-time" th:text="${r.startTime + ' – ' + r.endTime}"></div>
+                <div class="timeline-body"><h3 th:text="${r.title}"></h3><p th:text="${r.description}"></p><span class="type-label" th:text="${r.pic}"></span></div>
+                <form th:action="@{/events/{e}/rundown/{id}/delete(e=${event.id},id=${r.id})}" method="post" data-confirm="Hapus sesi rundown ini?">
+                    <button class="icon-button danger-icon" type="submit" aria-label="Hapus sesi">×</button>
+                </form>
+            </article>
+        </div>
+    </section>
+
+    <section class="panel content-panel" id="checklist">
+        <div class="section-heading">
+            <div><p class="eyebrow">PERSIAPAN ACARA</p><h2>Checklist <span class="count-badge" th:text="${#lists.size(checklist)}">0</span></h2></div>
+            <form th:action="@{/events/{id}/generate-checklist(id=${event.id})}" method="post" th:attr="data-confirm=${#lists.isEmpty(checklist)} ? null : 'Checklist baru akan mengganti daftar dan status centang yang ada. Lanjutkan?'">
+                <button class="button button-primary" type="submit" data-loading-button data-loading-text="Sedang membuat..."><span aria-hidden="true">✦</span> Buat checklist</button>
+            </form>
+        </div>
+        <p class="section-description">Tugas persiapan dengan kategori dan tenggat sebelum hari acara.</p>
+        <div class="progress-summary" th:if="${!#lists.isEmpty(checklist)}"><span th:text="|${#lists.size(checklist.?[done])} dari ${#lists.size(checklist)} tugas selesai|"></span><progress th:value="${#lists.size(checklist.?[done])}" th:max="${#lists.size(checklist)}"></progress></div>
+        <div class="empty-inline" th:if="${#lists.isEmpty(checklist)}"><span aria-hidden="true">✓</span><div><strong>Checklist belum tersedia</strong><p>Buat daftar tugas agar persiapan acara lebih terarah.</p></div></div>
+        <div class="table-wrap" th:unless="${#lists.isEmpty(checklist)}">
+            <table>
+                <thead><tr><th class="check-column">Selesai</th><th>Tugas</th><th>Kategori</th><th>Tenggat</th></tr></thead>
+                <tbody>
+                <tr th:each="c : ${checklist}" th:attr="data-checklist-deadline=${c.deadline},data-checklist-done=${c.done}">
+                    <td data-label="Selesai" class="check-column">
+                        <form th:action="@{/events/{e}/checklist/{id}/toggle(e=${event.id},id=${c.id})}" method="post">
+                            <button class="check-button" th:classappend="${c.done} ? ' is-checked' : ''" type="submit" th:attr="aria-label=${c.done} ? 'Tandai belum selesai' : 'Tandai selesai'" th:text="${c.done} ? '✓' : ''"></button>
+                        </form>
+                    </td>
+                    <td data-label="Tugas" th:classappend="${c.done} ? 'task-done' : ''" th:text="${c.title}"></td>
+                    <td data-label="Kategori"><span class="type-label" th:text="${c.categoryLabel}"></span></td>
+                    <td data-label="Tenggat"><span class="date-main" th:text="${c.deadline}"></span></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel content-panel" id="promo">
+        <div class="section-heading">
+            <div><p class="eyebrow">KOMUNIKASI ACARA</p><h2>Materi promosi</h2></div>
+            <form th:action="@{/events/{id}/generate-promo(id=${event.id})}" method="post" th:attr="data-confirm=${event.promoText == null} ? null : 'Teks promosi yang ada akan diganti. Lanjutkan?'">
+                <button class="button button-primary" type="submit" data-loading-button data-loading-text="Sedang membuat..."><span aria-hidden="true">✦</span> Buat materi</button>
+            </form>
+        </div>
+        <p class="section-description">Deskripsi acara, caption media sosial, dan teks undangan yang siap ditinjau.</p>
+        <div class="empty-inline" th:if="${event.promoText == null}"><span aria-hidden="true">✧</span><div><strong>Materi promosi belum tersedia</strong><p>Buat materi berdasarkan informasi acara yang telah dimasukkan.</p></div></div>
+        <div class="promo-actions" th:if="${event.promoText != null}"><button type="button" class="button button-quiet button-small" data-copy-promo>Salin teks</button><span data-copy-feedback role="status"></span></div>
+        <pre class="promo-content" th:if="${event.promoText != null}" th:text="${event.promoText}"></pre>
+    </section>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</main>
+<dialog class="confirm-dialog" data-confirm-dialog><form method="dialog"><p data-confirm-message></p><div class="form-actions"><button class="button button-quiet" value="cancel">Batal</button><button class="button button-danger" value="confirm">Ya, lanjutkan</button></div></form></dialog>
+</body>
+</html>

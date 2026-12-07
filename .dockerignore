@@ -1,0 +1,10 @@
+.git
+.idea
+.vscode
+target
+data
+.env
+*.log
+*.db
+*.mv.db
+*.trace.db
