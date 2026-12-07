@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 * text=auto
 *.java text eol=lf
 *.html text eol=lf
@@ -16,3 +17,23 @@ mvnw text eol=lf
 *.db binary
 *.mv.db binary
 *.trace.db binary
+=======
+* text=auto
+*.java text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.sql text eol=lf
+*.properties text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.sh text eol=lf
+mvnw text eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.db binary
+*.mv.db binary
+*.trace.db binary
+>>>>>>> 9929a62a5e120d3671ecc882dc444cfce8c455b0

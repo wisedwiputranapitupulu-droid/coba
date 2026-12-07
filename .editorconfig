@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 root = true
 
 [*]
@@ -12,3 +13,19 @@ indent_size = 2
 
 [*.ps1]
 end_of_line = crlf
+=======
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+
+[*.{yml,yaml,json,xml,properties,html,css,js,sql,md}]
+indent_size = 2
+
+[*.ps1]
+end_of_line = crlf
+>>>>>>> 9929a62a5e120d3671ecc882dc444cfce8c455b0

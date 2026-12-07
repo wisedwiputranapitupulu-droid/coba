@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 services:
   eventcraft:
     build: .
@@ -15,3 +16,22 @@ services:
 
 volumes:
   eventcraft-data:
+=======
+services:
+  eventcraft:
+    build: .
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      SERVER_PORT: 8080
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash-lite}
+      REMEMBER_ME_KEY: ${REMEMBER_ME_KEY:-development-only-change-this-key}
+    volumes:
+      - eventcraft-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  eventcraft-data:
+>>>>>>> 9929a62a5e120d3671ecc882dc444cfce8c455b0
