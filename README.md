@@ -122,6 +122,21 @@ Database berjalan melalui Flyway. Database lama yang sudah mempunyai tabel akan 
 
 Tes mencakup validasi jadwal, generator dan fallback, autentikasi, CSRF, header, pencarian/pagination, ekspor rundown, serta percobaan akses lintas pengguna.
 
+## CI dengan Jenkins
+
+`Jenkinsfile` di root repository menjalankan `./mvnw --batch-mode clean verify`,
+menerbitkan laporan tes, dan menyimpan JAR sebagai artefak build yang berhasil.
+Pipeline ini hanya menjalankan CI; belum melakukan deploy atau push image Docker.
+
+Yang diperlukan:
+
+- Jenkins dengan dukungan Pipeline dan plugin Git, JUnit, serta Pipeline: Declarative.
+- Agent Linux dengan Git, JDK 17, akses internet untuk mengunduh Maven/dependensi, dan izin menjalankan Maven Wrapper.
+- Repository Git yang dapat diakses Jenkins. Buat job **Pipeline** atau **Multibranch Pipeline** dan arahkan SCM ke repository tersebut; Jenkins akan membaca `Jenkinsfile`.
+- Tidak diperlukan credential aplikasi atau database untuk pipeline tes ini; tes menggunakan H2 in-memory.
+
+Docker hanya diperlukan jika nanti pipeline diperluas untuk membangun image. Deploy otomatis membutuhkan target deployment dan kredensialnya, jadi tidak disertakan dalam pipeline dasar ini.
+
 ## Menjalankan dengan Docker
 
 Docker Compose memakai profil `dev` dan menyimpan H2 pada named volume:
